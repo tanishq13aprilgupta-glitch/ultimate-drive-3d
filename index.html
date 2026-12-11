@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ULTIMATE DRIVE 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- MAIN MENU -->
+  <div id="mainMenu" class="screen active">
+    <div class="menu-box">
+      <div class="badge-top">OPEN WORLD • SUPERCARS • REALISTIC RACING</div>
+      <h1 class="game-title">ULTIMATE <span>DRIVE 3D</span></h1>
+      <div class="cash-pill" id="cashDisplay">Cash: $50,000</div>
+      <div class="menu-grid">
+        <button class="btn primary big" onclick="openRaceQuick()">▶ Play Game</button>
+        <button class="btn" onclick="showScreen('carMenu')">🚗 Select Car</button>
+        <button class="btn" onclick="showScreen('carMenu', true)">🔧 Garage</button>
+        <button class="btn" onclick="showScreen('modeMenu')">🏁 Race Modes</button>
+        <button class="btn" onclick="showScreen('mapMenu')">🗺️ Map Selection</button>
+        <button class="btn" onclick="showScreen('settingsMenu')">⚙️ Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 360 CAR SELECTION & GARAGE -->
+  <div id="carMenu" class="screen transparent-bg">
+    <div class="top-bar">
+      <button class="btn small" onclick="showScreen('mainMenu')">◀ Back</button>
+      <div class="pill" id="carCash">Cash: $50,000</div>
+    </div>
+    <div class="showroom-hint">👆 Swipe to 360° Rotate | 🔍 Zoom</div>
+    <div class="zoom-row">
+      <button class="btn small" onclick="zoomShowroom(-1.2)">➕ Zoom In</button>
+      <button class="btn small" onclick="zoomShowroom(1.2)">➖ Zoom Out</button>
+    </div>
+    <div class="car-panel">
+      <div class="car-nav">
+        <button class="btn small" onclick="changeCar(-1)">◀ Prev</button>
+        <div class="car-title-wrap">
+          <div id="carName" class="car-name">BMW M4 Competition</div>
+          <div id="carEngine" class="car-engine">3.0L Twin-Turbo I6 • 503 HP</div>
+        </div>
+        <button class="btn small" onclick="changeCar(1)">Next ▶</button>
+      </div>
+      <div class="specs-row">
+        <div>Speed <div class="bar"><div id="barSpeed"></div></div></div>
+        <div>Accel <div class="bar"><div id="barAccel"></div></div></div>
+        <div>Handle <div class="bar"><div id="barHandle"></div></div></div>
+      </div>
+      <div class="color-row" id="colorSwatches"></div>
+      <div class="action-row">
+        <button class="btn primary" id="selectCarBtn" onclick="selectAndRace()">Select &amp; Race ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RACE MODES -->
+  <div id="modeMenu" class="screen">
+    <div class="panel-box">
+      <div class="panel-head"><h2>🏁 Race Modes</h2><button class="btn small" onclick="showScreen('mainMenu')">✕</button></div>
+      <div class="list-grid" id="modeList"></div>
+    </div>
+  </div>
+
+  <!-- MAP & WEATHER SELECTION -->
+  <div id="mapMenu" class="screen">
+    <div class="panel-box">
+      <div class="panel-head"><h2>🗺️ Maps &amp; Weather</h2><button class="btn small" onclick="showScreen('mainMenu')">✕</button></div>
+      <div class="list-grid" id="mapList"></div>
+      <div class="sub-opts">
+        <label>Weather:
+          <select id="weatherSel" onchange="setWeather(this.value)">
+            <option value="sun">☀️ Sunshine</option>
+            <option value="rain">🌧️ Rain</option>
+            <option value="fog">🌫️ Fog</option>
+          </select>
+        </label>
+        <label>Time:
+          <select id="timeSel" onchange="setDayNight(this.value)">
+            <option value="day">🌤️ Day</option>
+            <option value="night">🌙 Night</option>
+            <option value="auto">🔄 Day/Night Cycle</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn primary full" onclick="startRace()">Start Driving ▶</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settingsMenu" class="screen">
+    <div class="panel-box">
+      <div class="panel-head"><h2>⚙️ Settings</h2><button class="btn small" onclick="showScreen('mainMenu')">✕</button></div>
+      <div class="setting-item"><span>🔊 Sound &amp; Engine SFX</span><button class="btn small" id="soundBtn" onclick="toggleSound()">ON</button></div>
+      <div class="setting-item"><span>🎨 Graphics Quality</span>
+        <select id="gfxSel" onchange="setGraphics(this.value)">
+          <option value="high">High (Shadows + Blur)</option>
+          <option value="medium" selected>Medium (Balanced)</option>
+          <option value="low">Low (Max FPS)</option>
+        </select>
+      </div>
+      <div class="setting-item"><span>🎮 Controls</span>
+        <select id="ctrlSel" onchange="setControlType(this.value)">
+          <option value="buttons">Touch Buttons</option>
+          <option value="tilt">Phone Tilt (Gyro)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD & MOBILE CONTROLS -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="speed-box"><span id="hudSpeed">0</span> <small>KM/H</small> | <span id="hudGear">N</span></div>
+      <div class="race-info" id="hudInfo">Free Drive</div>
+      <div class="hud-btns">
+        <button class="hbtn" onclick="toggleLights()">💡</button>
+        <button class="hbtn" onclick="toggleIndicator(-1)">◀</button>
+        <button class="hbtn" onclick="toggleIndicator(1)">▶</button>
+        <button class="hbtn" onclick="playHorn()">📣</button>
+        <button class="hbtn" onclick="switchCamera()">📷</button>
+        <button class="hbtn" onclick="togglePause()">⏸</button>
+      </div>
+    </div>
+    <div class="nitro-wrap"><div id="nitroBar" class="nitro-fill"></div></div>
+    <div class="touch-controls">
+      <div class="left-pad" id="steerPad">
+        <button class="tbtn steer" id="btnLeft">◀</button>
+        <button class="tbtn steer" id="btnRight">▶</button>
+      </div>
+      <div class="right-pad">
+        <button class="tbtn nos" id="btnNitro">NOS 🔥</button>
+        <button class="tbtn drift" id="btnHandbrake">DRIFT</button>
+        <button class="tbtn brake" id="btnBrake">BRAKE</button>
+        <button class="tbtn gas" id="btnGas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pauseMenu" class="screen">
+    <div class="panel-box small-box">
+      <h2>⏸ Game Paused</h2>
+      <button class="btn primary full" onclick="togglePause()">▶ Resume</button>
+      <button class="btn full" onclick="restartRace()">🔄 Restart</button>
+      <button class="btn full" onclick="exitToMenu()">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="cars.js"></script>
+  <script src="maps.js"></script>
+  <script src="game.js"></script>
+</body>
+  </html>
